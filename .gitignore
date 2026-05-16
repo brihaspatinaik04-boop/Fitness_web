@@ -1,0 +1,12 @@
+.env
+*.env
+!*.env.example
+node_modules/
+dist/
+build/
+coverage/
+tmp_mongo_files/
+fitforge-client/.env
+fitforge-server/.env
+fitforge-client/node_modules/
+fitforge-server/node_modules/

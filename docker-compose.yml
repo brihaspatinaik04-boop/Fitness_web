@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  # 1. Database: PostgreSQL 15
+  db:
+    image: postgres:15-alpine
+    container_name: fitforge-db
+    restart: always
+    environment:
+      - POSTGRES_DB=fitforge
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # 2. Cache: Redis 7
+  redis:
+    image: redis:7-alpine
+    container_name: fitforge-redis
+    restart: always
+    ports:
+      - "6379:6379"
+
+  # 3. Backend: Express.js API
+  api:
+    build:
+      context: ./fitforge-server
+      dockerfile: Dockerfile
+    container_name: fitforge-api
+    restart: always
+    ports:
+      - "3001:3001"
+    env_file:
+      - .env
+    environment:
+      - REDIS_URL=redis://redis:6379 # Override to use internal network
+    depends_on:
+      - db
+      - redis
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # 4. Frontend: React + Vite Dashboard
+  dashboard:
+    build:
+      context: ./fitforge-client
+      dockerfile: Dockerfile
+    container_name: fitforge-dashboard
+    restart: always
+    ports:
+      - "5173:5173"
+    env_file:
+      - .env
+    depends_on:
+      - api
+
+volumes:
+  postgres_data:

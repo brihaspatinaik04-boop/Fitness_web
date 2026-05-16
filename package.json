@@ -1,0 +1,18 @@
+{
+  "name": "fitforge-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "install:all": "npm install --prefix fitforge-client && npm install --prefix fitforge-server",
+    "build:client": "npm run build --prefix fitforge-client",
+    "build:server": "echo 'No build step required for server'",
+    "build": "npm run build:client && npm run build:server",
+    "start": "npm start --prefix fitforge-server",
+    "dev:server": "npm run dev --prefix fitforge-server",
+    "dev:client": "npm run dev --prefix fitforge-client",
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
